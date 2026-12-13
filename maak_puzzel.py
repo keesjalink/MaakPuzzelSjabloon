@@ -50,6 +50,8 @@ def bezier(p0, p1, p2, p3, n=24):
     return pts
 
 
+# Nokvorm (Bézier-punten en onregelmaat) gebaseerd op Draradech's jigsaw generator,
+# https://github.com/Draradech/jigsaw (CC0).
 def lijn(rnd, verticaal, index, n_seg, stuk_l, stuk_w, flip_van):
     """Eén volledige binnenlijn als één pad. Geeft (svg-pad, punten op de lijn)."""
     u = lambda: rnd.uniform(-ONREGELMAAT, ONREGELMAAT)

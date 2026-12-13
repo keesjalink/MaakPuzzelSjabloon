@@ -51,6 +51,12 @@ A small Python script that writes a laser-ready jigsaw cut file (SVG, in mm). Ev
 
 Run `python maak_puzzel.py` (default size) or `python maak_puzzel.py <width_mm> <height_mm>`. On Windows you can also double-click `maak_puzzel.bat`. The settings at the top of the script are in Dutch; the table above explains them (breedte = width, hoogte = height, kolommen/rijen = columns/rows, nok = tab, zaad = random seed).
 
+## Met dank aan / Credits
+
+De vorm van de nokjes (de Bézier-curves en de onregelmaat) is gebaseerd op [Draradech's jigsaw generator](https://github.com/Draradech/jigsaw), die de auteur als CC0 (publiek domein) heeft vrijgegeven. Nieuw in deze versie: de afstandscontrole voor de lasersnede, de kleuren voor de snijvolgorde, het voorbeeld over een eigen foto en de Nederlandse interface.
+
+The tab shape (Bézier curves and jitter) is based on [Draradech's jigsaw generator](https://github.com/Draradech/jigsaw), released by its author as CC0. Added here: the minimum-gap check for laser cutting, cut-order colours, the photo preview and the Dutch interface.
+
 ## Licentie / License
 
 (c) KeesJalink and Claude. Vrij te gebruiken voor niet-commerciële doeleinden, onder de [PolyForm Noncommercial License 1.0.0](LICENSE). Voor commercieel gebruik: neem contact op via [github.com/keesjalink](https://github.com/keesjalink).

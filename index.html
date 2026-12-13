@@ -124,7 +124,8 @@
     </details>
     <footer>
       <span data-en="(c) KeesJalink and Claude. Free for noncommercial use.">(c) KeesJalink and Claude. Vrij te gebruiken voor niet-commerciële doeleinden.</span>
-      <a href="https://github.com/keesjalink/MaakPuzzelSjabloon">github.com/keesjalink/MaakPuzzelSjabloon</a>
+      <a href="https://github.com/keesjalink/MaakPuzzelSjabloon">github.com/keesjalink/MaakPuzzelSjabloon</a><br>
+      <span data-en="Tab shape based on">Vorm van de nokjes gebaseerd op</span> <a href="https://github.com/Draradech/jigsaw">Draradech's jigsaw generator</a> (CC0).
     </footer>
   </section>
 </main>
@@ -150,6 +151,8 @@ function zetTaal() {
 }
 
 // ---------- generator (zelfde opbouw als maak_puzzel.py) ----------
+// Nokvorm (Bézier-punten en onregelmaat) gebaseerd op Draradech's jigsaw generator,
+// https://github.com/Draradech/jigsaw (CC0).
 function mulberry32(a) {
   return function () {
     a |= 0; a = a + 0x6D2B79F5 | 0;
