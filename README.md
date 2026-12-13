@@ -53,4 +53,6 @@ Run `python maak_puzzel.py` (default size) or `python maak_puzzel.py <width_mm> 
 
 ## Licentie / License
 
-MIT. Zie [LICENSE](LICENSE).
+(c) KeesJalink and Claude. Vrij te gebruiken voor niet-commerciële doeleinden, onder de [PolyForm Noncommercial License 1.0.0](LICENSE). Voor commercieel gebruik: neem contact op via [github.com/keesjalink](https://github.com/keesjalink).
+
+Free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). For commercial use, please get in touch via [github.com/keesjalink](https://github.com/keesjalink).
