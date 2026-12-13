@@ -1,0 +1,50 @@
+# MaakPuzzelSjabloon · Jigsaw puzzle cut file
+
+<img src="images/voorbeeld.svg" alt="Voorbeeld van een gegenereerd puzzelpatroon, 10 x 10 stukjes" width="360" align="right">
+
+Een klein Python-script dat een snijbestand (SVG, in millimeters) maakt voor een legpuzzel, klaar voor de lasersnijder. Gemaakt voor fineer, maar het werkt voor elk dun plaatmateriaal.
+
+- **Elk stukje is anders.** Per rand wordt de richting van het nokje (in of uit) geloot, en elk nokje krijgt een eigen grootte, plaats en scheefstand. Je kunt dus aan de vorm zien waar een stukje hoort.
+- **Elke snijlijn één keer.** Er zijn geen dubbele lijnen, dus de laser gaat nergens twee keer over dezelfde plek.
+- **Veilige snede.** Het script controleert of er nergens twee snijlijnen dichter dan 1 mm bij elkaar komen. Lukt dat niet, dan probeert het zelf een andere variant.
+- **Snijvolgorde.** De binnenlijnen zijn rood en het kader is blauw, in aparte groepen. Snijd eerst rood en daarna blauw.
+
+## Gebruik
+
+Je hebt alleen [Python 3](https://www.python.org/downloads/) nodig, zonder extra pakketten.
+
+- **Windows:** dubbelklik op `maak_puzzel.bat`. Het vraagt om breedte en hoogte in mm. Laat je ze leeg, dan worden de standaardwaarden gebruikt.
+- **Elk platform:**
+  ```
+  python maak_puzzel.py            # standaardmaat -> puzzel.svg
+  python maak_puzzel.py 400 310    # 400 x 310 mm   -> puzzel_400x310mm.svg
+  ```
+
+Het SVG-bestand komt altijd in dezelfde map als het script.
+
+## Instellingen
+
+Bovenin `maak_puzzel.py`:
+
+| Instelling | Betekenis |
+|---|---|
+| `BREEDTE`, `HOOGTE` | maat in mm |
+| `KOLOMMEN`, `RIJEN` | aantal stukjes |
+| `HOEKSTRAAL` | afronding van het kader (mm) |
+| `NOK`, `NOK_VARIATIE` | grootte van de nokjes en hoeveel die verschilt |
+| `ONREGELMAAT` | verschuiving en scheefstand van nokjes, golving van randen (0 = strak) |
+| `RICHTING` | `"willekeurig"` of `"dambord"` (vast patroon, alle stukjes van hetzelfde type) |
+| `MIN_AFSTAND` | kleinste toegestane afstand tussen twee snijlijnen (mm) |
+| `ZAAD` | hetzelfde getal geeft dezelfde puzzel; een ander getal geeft een nieuwe |
+
+---
+
+## English
+
+A small Python script that writes a laser-ready jigsaw cut file (SVG, in mm). Every piece has a unique shape: tab direction is random per edge, and each tab gets its own size, position and skew. Every cut line appears once, and the script checks that no two cut lines come closer than 1 mm. Inner lines are red and the frame is blue, so you can cut the frame last.
+
+Run `python maak_puzzel.py` (default size) or `python maak_puzzel.py <width_mm> <height_mm>`. On Windows you can also double-click `maak_puzzel.bat`. The settings at the top of the script are in Dutch; the table above explains them (breedte = width, hoogte = height, kolommen/rijen = columns/rows, nok = tab, zaad = random seed).
+
+## Licentie / License
+
+MIT. Zie [LICENSE](LICENSE).
