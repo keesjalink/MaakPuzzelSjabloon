@@ -1,4 +1,10 @@
+<img src="images/logo.svg" alt="" width="72" align="left">
+
 # MaakPuzzelSjabloon · Jigsaw puzzle cut file
+
+**Online maken, zonder installatie:** https://keesjalink.github.io/MaakPuzzelSjabloon/
+**Make one online, nothing to install:** same link, switch to English in the top right corner.
+<br clear="left">
 
 <img src="images/voorbeeld.svg" alt="Voorbeeld van een gegenereerd puzzelpatroon, 10 x 10 stukjes" width="360" align="right">
 

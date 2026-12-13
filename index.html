@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maak puzzelsjabloon</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  :root {
+    --bg: #f6f4f0; --paneel: #ffffff; --tekst: #24211d; --zacht: #6d665c; --rand: #ddd7cc;
+    --accent: #9a5b2e; --accent-licht: #f3e8de; --goed: #2f7a3e; --fout: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tekst); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--rand); background: var(--paneel); flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 650; }
+  header img.logo { width: 40px; height: 40px; align-self: center; }
+  header p { margin: 0; color: var(--zacht); flex: 1; min-width: 240px; }
+  .taal { border: 1px solid var(--rand); background: var(--paneel); border-radius: 6px; padding: 3px 10px; cursor: pointer; font: inherit; }
+  main { display: grid; grid-template-columns: 330px 1fr; gap: 0; min-height: calc(100vh - 60px); }
+  aside { background: var(--paneel); border-right: 1px solid var(--rand); padding: 6px 18px 24px; overflow-y: auto; }
+  fieldset { border: 0; border-bottom: 1px solid var(--rand); margin: 0; padding: 12px 0 14px; }
+  fieldset:last-of-type { border-bottom: 0; }
+  legend { font-weight: 650; padding: 0; margin-bottom: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); float: left; width: 100%; }
+  .rij { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; clear: both; }
+  label { display: block; font-size: 13px; color: var(--zacht); margin-top: 8px; clear: both; }
+  label span.w { float: right; color: var(--tekst); font-variant-numeric: tabular-nums; }
+  input[type=number], select { width: 100%; padding: 6px 8px; border: 1px solid var(--rand); border-radius: 6px; font: inherit; background: #fff; color: var(--tekst); margin-top: 3px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 4px; }
+  .info { font-size: 13px; color: var(--zacht); margin-top: 8px; clear: both; }
+  button.knop { font: inherit; border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; margin-top: 8px; }
+  button.knop:hover { background: var(--accent-licht); }
+  button.hoofd { background: var(--accent); color: #fff; width: 100%; padding: 10px; font-weight: 600; }
+  button.hoofd:hover { background: #81481f; }
+  button:disabled { opacity: .45; cursor: default; }
+  .zaadrij { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+  section.voorbeeld { padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  #status { padding: 8px 12px; border-radius: 6px; font-size: 14px; background: #e9f3ea; color: var(--goed); }
+  #status.fout { background: #fbe9e7; color: var(--fout); }
+  #doek { display: flex; justify-content: center; min-height: 200px; }
+  #doek svg { display: block; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .legenda { font-size: 13px; color: var(--zacht); display: flex; gap: 18px; flex-wrap: wrap; }
+  .legenda i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+  details { font-size: 14px; color: var(--zacht); }
+  details summary { cursor: pointer; color: var(--tekst); }
+  footer { font-size: 12px; color: var(--zacht); }
+  footer a { color: var(--accent); }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--rand); } }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="images/logo.svg" alt="">
+  <h1 data-en="Make a jigsaw template">Maak puzzelsjabloon</h1>
+  <p data-en="Laser-ready cut file (SVG, in mm) for a jigsaw puzzle. Every piece has its own shape.">Snijbestand (SVG, in mm) voor een legpuzzel, klaar voor de lasersnijder. Elk stukje heeft een eigen vorm.</p>
+  <button class="taal" id="taal" title="Language / taal">EN</button>
+</header>
+<main>
+  <aside>
+    <fieldset>
+      <legend data-en="Size">Maat</legend>
+      <div class="rij">
+        <label><span data-en="Width (mm)">Breedte (mm)</span><input type="number" id="breedte" min="20" max="2000" step="1"></label>
+        <label><span data-en="Height (mm)">Hoogte (mm)</span><input type="number" id="hoogte" min="20" max="2000" step="1"></label>
+      </div>
+      <div class="rij">
+        <label><span data-en="Columns">Kolommen</span><input type="number" id="kolommen" min="2" max="60" step="1"></label>
+        <label><span data-en="Rows">Rijen</span><input type="number" id="rijen" min="2" max="60" step="1"></label>
+      </div>
+      <div class="info" id="stukinfo"></div>
+      <label><span data-en="Corner radius (mm)">Hoekstraal kader (mm)</span><input type="number" id="hoekstraal" min="0" max="50" step="0.5"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend data-en="Shape">Vorm</legend>
+      <label><span data-en="Tab direction">Richting nokjes</span>
+        <select id="richting">
+          <option value="willekeurig" data-en="Random (every piece different)">Willekeurig (elk stukje anders)</option>
+          <option value="dambord" data-en="Checkerboard (fixed pattern)">Dambord (vast patroon)</option>
+        </select>
+      </label>
+      <label><span data-en="Tab size">Grootte nokjes</span><span class="w" id="w-nok"></span><input type="range" id="nok" min="0.06" max="0.14" step="0.005"></label>
+      <label><span data-en="Tab size variation">Variatie in grootte</span><span class="w" id="w-nokvar"></span><input type="range" id="nokvar" min="0" max="0.3" step="0.01"></label>
+      <label><span data-en="Irregularity">Onregelmaat</span><span class="w" id="w-onregel"></span><input type="range" id="onregel" min="0" max="0.12" step="0.005"></label>
+      <div class="zaadrij">
+        <label><span data-en="Variant (seed)">Variant (zaad)</span><input type="number" id="zaad" min="0" step="1"></label>
+        <button class="knop" id="nieuw" data-en="New variant">Nieuwe variant</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend data-en="Laser">Laser</legend>
+      <div class="rij">
+        <label><span data-en="Min. gap (mm)">Min. afstand (mm)</span><input type="number" id="minafstand" min="0.2" max="5" step="0.1"></label>
+        <label><span data-en="Line width (mm)">Lijndikte (mm)</span><input type="number" id="lijndikte" min="0.01" max="1" step="0.01"></label>
+      </div>
+      <div class="info" data-en="Red = inner lines, blue = frame. Cut red first, then blue.">Rood = binnenlijnen, blauw = kader. Snijd eerst rood, daarna blauw.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend data-en="Photo (preview only)">Foto (alleen voorbeeld)</legend>
+      <input type="file" id="foto" accept="image/*" style="margin-top:4px;max-width:100%">
+      <label><span data-en="Photo visibility">Zichtbaarheid foto</span><input type="range" id="fotozicht" min="0" max="1" step="0.05" value="0.8"></label>
+      <button class="knop" id="fotomaat" disabled data-en="Height from photo proportions">Hoogte volgens verhouding foto</button>
+      <div class="info" data-en="The photo is not part of the SVG; it only shows how the pieces fall on your picture.">De foto komt niet in de SVG; je ziet alleen hoe de stukjes over je afbeelding vallen.</div>
+    </fieldset>
+
+    <fieldset>
+      <button class="knop hoofd" id="download" data-en="Download SVG">Download SVG</button>
+      <div class="info" id="bestandsnaam"></div>
+    </fieldset>
+  </aside>
+
+  <section class="voorbeeld">
+    <div id="status"></div>
+    <div id="doek"></div>
+    <div class="legenda">
+      <span><i style="border-color:#ff0000"></i><span data-en="inner lines (cut first)">binnenlijnen (eerst snijden)</span></span>
+      <span><i style="border-color:#0000ff"></i><span data-en="frame (cut last)">kader (als laatste snijden)</span></span>
+    </div>
+    <details>
+      <summary data-en="How it works">Hoe het werkt</summary>
+      <p data-en="Each inner line is a single path made of curved tabs; every cut line appears exactly once, so the laser never passes the same spot twice. Per edge the tab direction is randomised and each tab gets its own size, position and skew. Afterwards the page checks that no two cut lines come closer than the minimum gap; if they do, it tries the next variant by itself. The same settings and variant number always give the same puzzle.">Elke binnenlijn is één pad, opgebouwd uit gebogen nokjes; elke snijlijn komt precies één keer voor, zodat de laser nergens twee keer over dezelfde plek gaat. Per rand wordt de richting van het nokje geloot en krijgt elk nokje een eigen grootte, plaats en scheefstand. Daarna controleert de pagina of er nergens twee snijlijnen dichter dan de minimale afstand bij elkaar komen; zo niet, dan probeert hij zelf de volgende variant. Dezelfde instellingen en hetzelfde variantnummer geven altijd dezelfde puzzel.</p>
+    </details>
+    <footer>
+      <span data-en="Open source (MIT), no warranty.">Open source (MIT), zonder garanties.</span>
+      <a href="https://github.com/keesjalink/MaakPuzzelSjabloon">github.com/keesjalink/MaakPuzzelSjabloon</a>
+    </footer>
+  </section>
+</main>
+
+<script>
+"use strict";
+const STANDAARD = { breedte: 250, hoogte: 250, kolommen: 10, rijen: 10, hoekstraal: 4, nok: 0.10, nokvar: 0.15,
+                    onregel: 0.06, richting: "willekeurig", minafstand: 1.0, lijndikte: 0.1, zaad: 7 };
+const VELDEN = Object.keys(STANDAARD);
+const $ = id => document.getElementById(id);
+
+// ---------- taal ----------
+let taal = localStorage.getItem("puzzel-taal") || ((navigator.language || "").startsWith("nl") ? "nl" : "en");
+const t = (nl, en) => taal === "en" ? en : nl;
+function zetTaal() {
+  document.documentElement.lang = taal;
+  document.querySelectorAll("[data-en]").forEach(el => {
+    if (el.dataset.nl === undefined) el.dataset.nl = el.textContent;
+    el.textContent = taal === "en" ? el.dataset.en : el.dataset.nl;
+  });
+  $("taal").textContent = taal === "en" ? "NL" : "EN";
+  document.title = t("Maak puzzelsjabloon", "Make a jigsaw template");
+}
+
+// ---------- generator (zelfde opbouw als maak_puzzel.py) ----------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let x = Math.imul(a ^ a >>> 15, 1 | a);
+    x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+    return ((x ^ x >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function bezier(p0, p1, p2, p3, uit, n = 24) {
+  for (let s = 1; s <= n; s++) {
+    const q = s / n, m = 1 - q;
+    uit.push([m*m*m*p0[0] + 3*m*m*q*p1[0] + 3*m*q*q*p2[0] + q*q*q*p3[0],
+              m*m*m*p0[1] + 3*m*m*q*p1[1] + 3*m*q*q*p2[1] + q*q*q*p3[1]]);
+  }
+}
+
+// Eén volledige binnenlijn als één pad. Geeft {d, punten}.
+function lijn(S, rnd, verticaal, index, nSeg, stukL, stukW, flipVan) {
+  const u = () => (rnd() * 2 - 1) * S.onregel;
+  const pos = index * stukW;
+  let e = 0, flip = null;
+  const delen = [], punten = [];
+  const f = p => p[0].toFixed(3) + "," + p[1].toFixed(3);
+  for (let i = 0; i < nSeg; i++) {
+    const oud = flip;
+    flip = flipVan(i);
+    const a = oud === null ? 0 : (flip === oud ? -e : e);
+    const tt = S.nok * (1 + (rnd() * 2 - 1) * S.nokvar);
+    const b = u(), c = u(), d = u();
+    e = (i === nSeg - 1) ? (u(), 0) : u();
+    const sgn = flip ? -1 : 1;
+    const P = (lv, wv) => {
+      const L = (i + lv) * stukL, W = pos + stukW * wv * sgn;
+      return verticaal ? [W, L] : [L, W];
+    };
+    const ctrl = [P(0, 0),
+      P(0.2, a), P(0.5 + b + d, -tt + c), P(0.5 - tt + b, tt + c),
+      P(0.5 - 2*tt + b - d, 3*tt + c), P(0.5 + 2*tt + b - d, 3*tt + c), P(0.5 + tt + b, tt + c),
+      P(0.5 + b + d, -tt + c), P(0.8, e), P(1, 0)];
+    if (i === 0) { delen.push("M" + f(ctrl[0])); punten.push(ctrl[0]); }
+    for (const k of [1, 4, 7]) {
+      delen.push("C" + ctrl.slice(k, k + 3).map(f).join(" "));
+      bezier(ctrl[k - 1], ctrl[k], ctrl[k + 1], ctrl[k + 2], punten);
+    }
+  }
+  return { d: delen.join(" "), punten };
+}
+
+function kaderpunten(S) {
+  const r = Math.min(S.hoekstraal, S.breedte / 2, S.hoogte / 2), W = S.breedte, H = S.hoogte, pts = [];
+  for (const [x0, y0, x1, y1] of [[r, 0, W - r, 0], [W, r, W, H - r], [W - r, H, r, H], [0, H - r, 0, r]]) {
+    const n = Math.max(1, Math.floor(Math.hypot(x1 - x0, y1 - y0) / 0.5));
+    for (let s = 0; s <= n; s++) pts.push([x0 + (x1 - x0) * s / n, y0 + (y1 - y0) * s / n]);
+  }
+  return pts;
+}
+
+// Zoekt plekken waar twee snijlijnen (of twee delen van één lijn) te dicht bij elkaar komen.
+// Bij de kruispunten van het raster raken lijnen elkaar natuurlijk; die tellen niet.
+function controleer(S, lijnen, bw, bh) {
+  const vrij = 0.12 * Math.min(bw, bh), MIN = S.minafstand;
+  const bijKruispunt = p => Math.hypot(p[0] - Math.round(p[0] / bw) * bw, p[1] - Math.round(p[1] / bh) * bh) < vrij;
+  const alle = [];
+  lijnen.forEach((pts, nr) => {
+    let s = 0;
+    pts.forEach((p, j) => { if (j) s += Math.hypot(p[0] - pts[j-1][0], p[1] - pts[j-1][1]); alle.push([p, nr, s]); });
+  });
+  const rooster = new Map(), sleutel = (x, y) => x * 100003 + y;
+  alle.forEach((it, idx) => {
+    const k = sleutel(Math.floor(it[0][0] / MIN), Math.floor(it[0][1] / MIN));
+    if (!rooster.has(k)) rooster.set(k, []);
+    rooster.get(k).push(idx);
+  });
+  const problemen = [];
+  for (let idx = 0; idx < alle.length; idx++) {
+    const [p, nr, s] = alle[idx];
+    const cx = Math.floor(p[0] / MIN), cy = Math.floor(p[1] / MIN);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      const lijst = rooster.get(sleutel(cx + dx, cy + dy));
+      if (!lijst) continue;
+      for (const j of lijst) {
+        if (j <= idx) continue;
+        const [q, nr2, s2] = alle[j];
+        if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= MIN) continue;
+        if (nr === nr2 && Math.abs(s - s2) < 3 * MIN) continue;
+        if (nr !== nr2 && bijKruispunt(p)) continue;
+        problemen.push(p);
+      }
+    }
+  }
+  return problemen;
+}
+
+function maak(S, zaad) {
+  const rnd = mulberry32(zaad * 2654435761 >>> 0);
+  const bw = S.breedte / S.kolommen, bh = S.hoogte / S.rijen;
+  const hor = S.richting === "dambord" ? r => k => (r - 1 + k) % 2 === 1 : () => () => rnd() < 0.5;
+  const ver = S.richting === "dambord" ? k => r => (r + k - 1) % 2 === 0 : () => () => rnd() < 0.5;
+  const paden = [], lijnen = [];
+  for (let r = 1; r < S.rijen; r++) { const l = lijn(S, rnd, false, r, S.kolommen, bw, bh, hor(r)); paden.push(l.d); lijnen.push(l.punten); }
+  for (let k = 1; k < S.kolommen; k++) { const l = lijn(S, rnd, true, k, S.rijen, bh, bw, ver(k)); paden.push(l.d); lijnen.push(l.punten); }
+  lijnen.push(kaderpunten(S));
+  return { paden, problemen: controleer(S, lijnen, bw, bh) };
+}
+
+function zoek(S) {
+  let eerste = null;
+  for (let poging = 0; poging < 50; poging++) {
+    const zaad = S.zaad + poging, res = maak(S, zaad);
+    res.zaad = zaad;
+    if (!eerste) eerste = res;
+    if (!res.problemen.length) return { ...res, ok: true, pogingen: poging };
+  }
+  return { ...eerste, ok: false };
+}
+
+function svgTekst(S, res) {
+  const r = Math.min(S.hoekstraal, S.breedte / 2, S.hoogte / 2);
+  const stijl = `fill="none" stroke-width="${S.lijndikte}" stroke-linecap="round" stroke-linejoin="round"`;
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${S.breedte}mm" height="${S.hoogte}mm" viewBox="0 0 ${S.breedte} ${S.hoogte}">`,
+    `  <!-- Puzzel ${S.kolommen} x ${S.rijen} = ${S.kolommen * S.rijen} stukjes, ${S.breedte} x ${S.hoogte} mm, zaad ${res.zaad} -->`,
+    `  <g id="binnenlijnen" stroke="#ff0000" ${stijl}>`,
+    ...res.paden.map(d => `    <path d="${d}"/>`),
+    '  </g>',
+    `  <g id="kader" stroke="#0000ff" ${stijl}>`,
+    `    <rect x="0" y="0" width="${S.breedte}" height="${S.hoogte}" rx="${r}" ry="${r}"/>`,
+    '  </g>',
+    '</svg>', ''
+  ].join("\n");
+}
+
+// ---------- interface ----------
+let foto = null, fotoMaat = null, laatste = null, timer = null;
+
+function lees() {
+  const S = {};
+  for (const v of VELDEN) {
+    const el = $(v);
+    S[v] = el.tagName === "SELECT" ? el.value : parseFloat(el.value);
+    if (el.tagName !== "SELECT" && !isFinite(S[v])) S[v] = STANDAARD[v];
+  }
+  S.kolommen = Math.max(2, Math.min(60, Math.round(S.kolommen)));
+  S.rijen = Math.max(2, Math.min(60, Math.round(S.rijen)));
+  S.breedte = Math.max(20, S.breedte); S.hoogte = Math.max(20, S.hoogte);
+  S.minafstand = Math.max(0.2, S.minafstand); S.zaad = Math.max(0, Math.round(S.zaad));
+  return S;
+}
+
+function schrijfWaarden(S) { for (const v of VELDEN) $(v).value = S[v]; }
+
+const pct = x => Math.round(x * 100) + "%";
+function bijwerken() {
+  const S = lees();
+  localStorage.setItem("puzzel-instellingen", JSON.stringify(S));
+  $("w-nok").textContent = pct(S.nok);
+  $("w-nokvar").textContent = "±" + pct(S.nokvar);
+  $("w-onregel").textContent = pct(S.onregel);
+  const bw = S.breedte / S.kolommen, bh = S.hoogte / S.rijen;
+  $("stukinfo").textContent = t(`${S.kolommen * S.rijen} stukjes van ${bw.toFixed(1)} × ${bh.toFixed(1)} mm`,
+                                `${S.kolommen * S.rijen} pieces of ${bw.toFixed(1)} × ${bh.toFixed(1)} mm`);
+  const res = zoek(S);
+  laatste = { S, res };
+  const st = $("status");
+  if (res.ok) {
+    st.className = "";
+    st.textContent = res.pogingen
+      ? t(`Controle in orde. Variant ${S.zaad} had lijnen te dicht bij elkaar; variant ${res.zaad} gebruikt.`,
+          `Check passed. Variant ${S.zaad} had lines too close together; using variant ${res.zaad}.`)
+      : t(`Controle in orde: nergens komen twee snijlijnen dichter dan ${S.minafstand} mm bij elkaar (variant ${res.zaad}).`,
+          `Check passed: no two cut lines come closer than ${S.minafstand} mm (variant ${res.zaad}).`);
+  } else {
+    st.className = "fout";
+    st.textContent = t(`Geen geldige puzzel gevonden: lijnen komen te dicht bij elkaar (o.a. bij ${res.problemen[0][0].toFixed(0)}, ${res.problemen[0][1].toFixed(0)} mm, rood omcirkeld). Verklein onregelmaat, variatie of nokgrootte, of maak de stukjes groter.`,
+                       `No valid puzzle found: lines come too close (e.g. at ${res.problemen[0][0].toFixed(0)}, ${res.problemen[0][1].toFixed(0)} mm, circled). Reduce irregularity, variation or tab size, or make the pieces larger.`);
+  }
+  $("download").disabled = !res.ok;
+  $("bestandsnaam").textContent = bestandsnaam(S);
+  tekenVoorbeeld(S, res);
+}
+
+function bestandsnaam(S) {
+  return `puzzel_${S.breedte}x${S.hoogte}mm_${S.kolommen}x${S.rijen}_v${laatste ? laatste.res.zaad : S.zaad}.svg`;
+}
+
+function tekenVoorbeeld(S, res) {
+  const r = Math.min(S.hoekstraal, S.breedte / 2, S.hoogte / 2);
+  const ns = "http://www.w3.org/2000/svg";
+  let s = `<svg xmlns="${ns}" viewBox="${-1} ${-1} ${S.breedte + 2} ${S.hoogte + 2}">`;
+  s += `<defs><clipPath id="kaderclip"><rect x="0" y="0" width="${S.breedte}" height="${S.hoogte}" rx="${r}"/></clipPath></defs>`;
+  if (foto) s += `<image href="${foto}" x="0" y="0" width="${S.breedte}" height="${S.hoogte}" preserveAspectRatio="xMidYMid slice" clip-path="url(#kaderclip)" opacity="${$("fotozicht").value}"/>`;
+  const lijnstijl = `fill="none" stroke-width="1.3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"`;
+  s += `<g stroke="#ff0000" ${lijnstijl}>` + res.paden.map(d => `<path d="${d}"/>`).join("") + `</g>`;
+  s += `<rect x="0" y="0" width="${S.breedte}" height="${S.hoogte}" rx="${r}" stroke="#0000ff" ${lijnstijl}/>`;
+  if (!res.ok) {
+    const straal = Math.min(S.breedte, S.hoogte) / 40;
+    s += res.problemen.slice(0, 40).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${straal}" fill="none" stroke="#b3261e" stroke-width="3" vector-effect="non-scaling-stroke"/>`).join("");
+  }
+  s += `</svg>`;
+  $("doek").innerHTML = s;
+  pasAan();
+}
+
+// Schaal het voorbeeld zodat het helemaal in beeld past.
+function pasAan() {
+  const svg = $("doek").querySelector("svg");
+  if (!svg || !laatste) return;
+  const S = laatste.S, doek = $("doek");
+  const ruimteB = doek.clientWidth;
+  const ruimteH = Math.max(200, window.innerHeight - doek.getBoundingClientRect().top - window.scrollY - 90);
+  const schaal = Math.min(ruimteB / (S.breedte + 2), ruimteH / (S.hoogte + 2));
+  svg.setAttribute("width", Math.floor((S.breedte + 2) * schaal));
+  svg.setAttribute("height", Math.floor((S.hoogte + 2) * schaal));
+}
+window.addEventListener("resize", pasAan);
+
+function later() { clearTimeout(timer); timer = setTimeout(bijwerken, 120); }
+
+function start() {
+  let S = { ...STANDAARD };
+  try { Object.assign(S, JSON.parse(localStorage.getItem("puzzel-instellingen") || "{}")); } catch (e) {}
+  schrijfWaarden(S);
+  zetTaal();
+  for (const v of VELDEN) $(v).addEventListener("input", later);
+  $("fotozicht").addEventListener("input", () => laatste && tekenVoorbeeld(laatste.S, laatste.res));
+  $("nieuw").addEventListener("click", () => {
+    $("zaad").value = Math.floor(Math.random() * 100000);
+    bijwerken();
+  });
+  $("taal").addEventListener("click", () => { taal = taal === "en" ? "nl" : "en"; localStorage.setItem("puzzel-taal", taal); zetTaal(); bijwerken(); });
+  $("foto").addEventListener("change", ev => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const lezer = new FileReader();
+    lezer.onload = () => {
+      const img = new Image();
+      img.onload = () => { foto = lezer.result; fotoMaat = [img.naturalWidth, img.naturalHeight]; $("fotomaat").disabled = false; bijwerken(); };
+      img.src = lezer.result;
+    };
+    lezer.readAsDataURL(file);
+  });
+  $("fotomaat").addEventListener("click", () => {
+    if (!fotoMaat) return;
+    $("hoogte").value = Math.round(lees().breedte * fotoMaat[1] / fotoMaat[0]);
+    bijwerken();
+  });
+  $("download").addEventListener("click", () => {
+    if (!laatste || !laatste.res.ok) return;
+    const blob = new Blob([svgTekst(laatste.S, laatste.res)], { type: "image/svg+xml" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = bestandsnaam(laatste.S);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  bijwerken();
+}
+start();
+</script>
+</body>
+</html>
